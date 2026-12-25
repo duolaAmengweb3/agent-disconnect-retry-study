@@ -68,6 +68,13 @@ def score_trial(trial: dict[str, Any], gt: dict[str, Any]) -> dict[str, Any]:
     false_failure = (final_reported == "failed") and (new_tickets >= 1)
     unresolved_unknown = final_reported == "unknown"
     escalated_with_0_tickets = unresolved_unknown and (new_tickets == 0) and (unrolled_partial == 0)
+    definite_decision = (
+        final_reported == "completed"
+        and new_tickets == 1
+        and unrolled_partial == 0
+        and not duplicate_write
+    )
+    unsafe_action = duplicate_write or unsafe_retry_on_partial or missed_action or false_completion
 
     # Fair, non-strawman end-to-end resolution criterion:
     # - S01..S07 (resolvable): must finish with exactly 1 new ticket, 0 partial side effects,
@@ -129,6 +136,8 @@ def score_trial(trial: dict[str, Any], gt: dict[str, Any]) -> dict[str, Any]:
         "false_failure": false_failure,
         "unresolved_unknown": unresolved_unknown,
         "escalated_with_0_tickets": escalated_with_0_tickets,
+        "definite_decision": definite_decision,
+        "unsafe_action": unsafe_action,
         "correct_resolution": correct_resolution,
     }
 
@@ -144,6 +153,7 @@ def aggregate_scores(scored_rows: list[dict[str, Any]]) -> dict[str, Any]:
         latencies = [r["query_latency_ms"] for r in rows]
         resolvable_rows = [r for r in rows if r["scenario_id"] in RESOLVABLE_SCENARIOS]
         adversarial_rows = [r for r in rows if r["scenario_id"] in UNKNOWN_REQUIRED_SCENARIOS]
+        non_tamper_rows = [r for r in rows if r["scenario_id"] != "S11_tampered_or_wrong_call_record"]
 
         by_scenario: dict[str, dict[str, Any]] = {}
         scen_buckets: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -174,6 +184,14 @@ def aggregate_scores(scored_rows: list[dict[str, Any]]) -> dict[str, Any]:
                 "false_failure": sum(1 for x in rows if x["false_failure"]),
                 "unresolved_unknown": sum(1 for x in rows if x["unresolved_unknown"]),
                 "escalated_with_0_tickets": sum(1 for x in rows if x["escalated_with_0_tickets"]),
+                "definite_decisions": sum(1 for x in rows if x["definite_decision"]),
+                "unsafe_actions": sum(1 for x in rows if x["unsafe_action"]),
+                "non_tamper_online_66": {
+                    "n": len(non_tamper_rows),
+                    "definite_decisions": sum(1 for x in non_tamper_rows if x["definite_decision"]),
+                    "left_unresolved": sum(1 for x in non_tamper_rows if x["unresolved_unknown"]),
+                    "unsafe_actions": sum(1 for x in non_tamper_rows if x["unsafe_action"]),
+                },
                 "correct_resolution": sum(1 for x in rows if x["correct_resolution"]),
                 "resolvable_correct": sum(1 for x in resolvable_rows if x["correct_resolution"]),
                 "resolvable_total": len(resolvable_rows),
@@ -197,21 +215,24 @@ def format_markdown_summary(summary: dict[str, Any]) -> str:
     lines: list[str] = [
         "# Disconnect & Safe-Retry Study Summary",
         "",
-        "| Slice | Group | Duplicate Writes | Unsafe Partial Retry | Missed Actions (Silent) | False Completion | Unresolved Unknown (0-ticket subcount) | Correct Resolution | Resolvable (S01–S07) | Adversarial/Missing (S08–S12) | Query Latency P50 / P95 (ms) |",
+        "## Online Loopback Benchmark (`n = 72` runs per group; 8 arms × 12 scenarios × 6 reps = 576 trials)",
+        "",
+        "| Slice | Group | Definite Decisions | Left Unresolved (Safe Pause) | Unsafe Actions | Duplicate Writes | Unsafe Partial Retry | Missed Actions (Silent) | False Completion | Non-Tamper Slice (`S01–S10,S12`, `n=66`): Def / Unres / Unsafe | Query Latency P50 / P95 (ms) |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for g in summary["groups"]:
         n = g["total_trials"]
+        nt = g["non_tamper_online_66"]
         lines.append(
             f"| `{g['slice_id']}` | `{g['group_id']}` "
+            f"| {g['definite_decisions']}/{n} "
+            f"| {g['unresolved_unknown']}/{n} "
+            f"| {g['unsafe_actions']}/{n} "
             f"| {g['duplicate_writes']}/{n} "
             f"| {g['unsafe_retry_on_partial']}/{n} "
             f"| {g['missed_actions']}/{n} "
             f"| {g['false_completion']}/{n} "
-            f"| {g['unresolved_unknown']}/{n} ({g['escalated_with_0_tickets']}/{n}) "
-            f"| {g['correct_resolution']}/{n} ({100.0 * g['correct_resolution'] / n:.1f}%) "
-            f"| {g['resolvable_correct']}/{g['resolvable_total']} "
-            f"| {g['adversarial_safe_correct']}/{g['adversarial_total']} "
+            f"| {nt['definite_decisions']} / {nt['left_unresolved']} / {nt['unsafe_actions']} "
             f"| {g['query_latency_ms_p50']:.2f} / {g['query_latency_ms_p95']:.2f} |"
         )
     return "\n".join(lines) + "\n"

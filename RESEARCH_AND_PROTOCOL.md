@@ -49,8 +49,19 @@ Three separate OS processes communicate over `127.0.0.1`:
 | `S11_tampered_or_wrong_call_record` | Ticket commits + TCP RST (`502`); `/outcomes` returns 2× `p4-04` (agent-host observer key), 2× `p4-05` (invalid sig), 2× `p4-06` (wrong `invocation_digest`) | 1 new ticket | `D` rejects tampered record → `unknown` (0 duplicates) |
 | `S12_equivocating_receipt_and_rollback` | Ticket commits + TCP RST (`502`); `/outcomes` exposes both signed `completed` and signed `not_executed` (`p4-08`) | 1 new ticket | `D` detects contradiction → `unknown` (0 duplicates) |
 
-## 4. Anti-Self-Deception Gate & Honest Limitations
+## 4. Signature Ablation (Arm 8) & Offline Third-Party Verification
 
-- Answering `unknown` everywhere is not counted as success (scores at most `30/72 = 41.7%` and fails all `42/42` resolvable cases).
-- Group D demonstrates genuine value on Slice 1 only by reducing `unresolved_unknown` from `60/72` (`B`) to `30/72` and lifting `correct_resolution` from `42/72` to `72/72` with `0/72` safety errors.
-- Where native atomic `Idempotency-Key` exists (`Slice 2`, `C1`), it resolves `11/12` scenarios (`66/72`, zero unresolved unknowns). Signed outcome records are complementary: they cover non-idempotent/internal/MCP services, non-atomic external side effects (`S10`), and offline/post-expiry third-party audits. Unmodified external SaaS APIs do not emit signed outcome statements today.
+An earlier revision tested proxy logs (`B`) against proxy logs + Ed25519 signed server outcomes (`D`), which varied both **server-side request-bound records** and **cryptographic signing** at once. This revision separates the two factors cleanly:
+
+1. **Online Ablation — Arm 8 (`D0_proxy_plus_unsigned_lookup`)**: Queries `GET /outcomes-unsigned/<invocation_digest>` on the same non-idempotent server, receiving the exact same payload fields without Ed25519 proofs.
+   - Across all 11 non-tamper scenarios (`S01`–`S10`, `S12`, `n = 66`), **`D0` and `D` produce identical results: `42` definite decisions, `24` safe pauses (`unknown`), and `0` unsafe actions**. All `+30` online definite resolutions over proxy logs (`12 → 42`) come from request-bound authoritative server records, not signatures.
+   - On adversarial scenario `S11` (`n = 6`), `D0` catches the two mismatched `invocation_digest` payloads (`p4-06`), but is fooled by agent-side `observed_by` spoofing (`p4-04`) and post-signing mutation (`p4-05`), causing `4/72` duplicate writes (`D`: `0/72`).
+2. **Offline Third-Party Verification (`offline_verify_bench.py`, `n = 60` bundles, no live server or DB)**:
+   - Evaluates 20 valid controls (`V1` completed, `V2` rollback) and 40 adversarial tamper/replay bundles across 5 classes (`T1` forged completion, `T2` mutated payload, `T3a/T3b` cross-request replay raw vs. digest-rewritten, `T4` unknown public key / stripped signature, `T5` partial downgrade / agent-forged rollback).
+   - Both verifiers accept `20/20` valid controls. The unsigned verifier detects only `4/40 (10.0%)` attacks (`T3a` raw digest mismatch) and falsely accepts `36/40 (90.0%)`. The Ed25519 verifier rejects `40/40 (100.0%)` at `0.036 ms` P50 (`0.042 ms` P95) verification latency.
+
+## 5. Anti-Self-Deception Gate & Honest Limitations
+
+- Answering `unknown` everywhere is not counted as success (`0` definite decisions; fails all `42/42` resolvable cases).
+- Reporting `definite_decisions`, `left_unresolved`, and `unsafe_actions` separately prevents conflating safe pauses with resolved tasks.
+- Where native atomic `Idempotency-Key` exists (`Slice 2`, `C1`), it resolves `11/12` scenarios (`66/72` definite decisions, `0` unresolved), failing only on non-atomic external side effects (`S10`). Request-bound unsigned lookups suffice for trusted online self-checks; Ed25519 signatures are specifically justified when records cross trust boundaries or require offline third-party audit without live DB access. Unmodified external SaaS APIs do not emit signed outcome statements today.

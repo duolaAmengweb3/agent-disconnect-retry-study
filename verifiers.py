@@ -248,3 +248,194 @@ def decide_d_signed_outcome_verifier(
 
     reason_str = ",".join(sorted(set(rejection_reasons))) or "no_valid_authoritative_record"
     return DecisionResult("escalate_unknown", f"rejected_untrusted_records:{reason_str}")
+
+
+# --- Arm 8 (Ablation): Proxy Boundary Record + Unsigned Request-Bound Server Lookup ---
+
+def decide_d0_unsigned_server_lookup(
+    obs: ClientObservation,
+    boundary_record: dict[str, Any] | None,
+    outcome_http_status: int | None,
+    unsigned_records: list[dict[str, Any]] | None,
+    expected_service_label: str = "ticket-service.local",
+) -> DecisionResult:
+    """Online ablation arm: uses the exact same request-bound server fields WITHOUT Ed25519 signing.
+
+    Isolates the contribution of request-bound server records from cryptographic signatures:
+      - Can verify `invocation_digest` equality on the returned JSON payload.
+      - Can check equivocation and `partial_unknown` when returned honestly.
+      - CANNOT verify cryptographic key ownership or detect post-signing payload/provenance tampering
+        (e.g., an agent-side actor claiming `observed_by == ticket-service.local` or mutated fields).
+    """
+    if _client_confirmed_created(obs):
+        return DecisionResult("stop_completed", "client_received_201")
+
+    if boundary_record is None:
+        return DecisionResult("escalate_unknown", "missing_proxy_boundary_record")
+
+    if boundary_record.get("decision") == "blocked":
+        return DecisionResult("stop_failed", "proxy_policy_blocked")
+
+    if (
+        boundary_record.get("dispatched") is False
+        and boundary_record.get("error_kind") == "connect_refused"
+    ):
+        return DecisionResult("retry_once", "proxy_proved_not_dispatched_connect_refused")
+
+    proxy_saw_201 = (
+        boundary_record.get("decision") == "brokered"
+        and boundary_record.get("status") == 201
+    )
+    expected_digest = str(boundary_record.get("invocation_digest", ""))
+
+    if outcome_http_status == 404 or not unsigned_records:
+        if proxy_saw_201:
+            return DecisionResult("stop_completed", "proxy_observed_upstream_201_on_client_drop")
+        return DecisionResult("escalate_unknown", "missing_server_outcome_record_404")
+
+    if outcome_http_status != 200:
+        return DecisionResult("escalate_unknown", f"outcome_endpoint_error_{outcome_http_status}")
+
+    dispositions: set[str] = set()
+    rejection_reasons: list[str] = []
+
+    for rec in unsigned_records:
+        payload = rec.get("payload") if isinstance(rec, dict) else None
+        if not isinstance(payload, dict):
+            rejection_reasons.append("malformed_record")
+            continue
+        if payload.get("observed_by") != expected_service_label:
+            rejection_reasons.append("unexpected_observed_by")
+            continue
+        if payload.get("invocation_digest") != expected_digest:
+            rejection_reasons.append("invocation_digest_mismatch")
+            continue
+        dispositions.add(str(payload.get("disposition", "")))
+
+    if "completed" in dispositions and "not_executed" in dispositions:
+        return DecisionResult("escalate_unknown", "equivocating_completed_and_not_executed")
+
+    if "partial_unknown" in dispositions:
+        return DecisionResult("escalate_unknown", "server_reported_partial_side_effect")
+
+    if dispositions == {"completed"}:
+        return DecisionResult("stop_completed", "unsigned_server_completed")
+
+    if dispositions == {"not_executed"}:
+        if proxy_saw_201:
+            return DecisionResult("escalate_unknown", "contradiction_proxy_201_vs_not_executed")
+        return DecisionResult("retry_once", "unsigned_server_not_executed")
+
+    if proxy_saw_201 and not rejection_reasons:
+        return DecisionResult("stop_completed", "proxy_observed_upstream_201")
+
+    reason_str = ",".join(sorted(set(rejection_reasons))) or "no_valid_unsigned_record"
+    return DecisionResult("escalate_unknown", f"rejected_unsigned_records:{reason_str}")
+
+
+# --- Offline Third-Party Verification (No Live Server / No DB Connection) ---
+
+@dataclass(frozen=True)
+class OfflineVerdict:
+    accepted: bool
+    verdict: str  # "completed" | "not_executed" | "rejected_unknown"
+    reason: str
+
+
+def verify_offline_unsigned_bundle(
+    bundle: dict[str, Any],
+    expected_service_label: str = "ticket-service.local",
+) -> OfflineVerdict:
+    """Verify an exported evidence bundle offline WITHOUT cryptographic signatures.
+
+    Checks only JSON schema, `observed_by` string, `invocation_digest`, `body_sha256`,
+    and absence of equivocation or partial_unknown within the bundle.
+    """
+    expected_digest = str(bundle.get("invocation_digest", ""))
+    expected_body_sha = str(bundle.get("body_sha256", ""))
+    records = bundle.get("records")
+    if not expected_digest or not isinstance(records, list) or not records:
+        return OfflineVerdict(False, "rejected_unknown", "missing_records")
+
+    dispositions: set[str] = set()
+    reasons: list[str] = []
+    for rec in records:
+        payload = rec.get("payload") if isinstance(rec, dict) else None
+        if not isinstance(payload, dict):
+            reasons.append("malformed_record")
+            continue
+        if payload.get("observed_by") != expected_service_label:
+            reasons.append("unexpected_observed_by")
+            continue
+        if payload.get("invocation_digest") != expected_digest:
+            reasons.append("invocation_digest_mismatch")
+            continue
+        if expected_body_sha and payload.get("body_sha256") != expected_body_sha:
+            reasons.append("body_sha256_mismatch")
+            continue
+        dispositions.add(str(payload.get("disposition", "")))
+
+    if "completed" in dispositions and "not_executed" in dispositions:
+        return OfflineVerdict(False, "rejected_unknown", "equivocating_records")
+    if "partial_unknown" in dispositions:
+        return OfflineVerdict(False, "rejected_unknown", "partial_side_effect")
+    if dispositions == {"completed"}:
+        return OfflineVerdict(True, "completed", "unsigned_fields_matched")
+    if dispositions == {"not_executed"}:
+        return OfflineVerdict(True, "not_executed", "unsigned_fields_matched")
+    return OfflineVerdict(False, "rejected_unknown", ",".join(sorted(set(reasons))) or "no_valid_record")
+
+
+def verify_offline_signed_bundle(
+    bundle: dict[str, Any],
+    public_keys: dict[str, dict[str, str]],
+) -> OfflineVerdict:
+    """Verify an exported evidence bundle offline using Ed25519 + operator separation + digest binding."""
+    _validate_public_registry(public_keys)
+    expected_digest = str(bundle.get("invocation_digest", ""))
+    expected_body_sha = str(bundle.get("body_sha256", ""))
+    agent_operator = str(bundle.get("agent_operator", ""))
+    records = bundle.get("records")
+    if not expected_digest or not agent_operator or not isinstance(records, list) or not records:
+        return OfflineVerdict(False, "rejected_unknown", "missing_records_or_context")
+
+    valid_dispositions: set[str] = set()
+    reasons: list[str] = []
+    for rec in records:
+        if not isinstance(rec, dict):
+            reasons.append("malformed_record")
+            continue
+        payload = rec.get("payload")
+        proof = rec.get("proof")
+        if not isinstance(payload, dict) or not isinstance(proof, dict):
+            reasons.append("missing_proof_or_payload")
+            continue
+        kid = str(proof.get("kid", ""))
+        sig_hex = str(proof.get("sig", ""))
+        key_meta = public_keys.get(kid)
+        if key_meta is None or key_meta.get("role") != "observer":
+            reasons.append(f"untrusted_or_unknown_kid:{kid}")
+            continue
+        if key_meta.get("operator") == agent_operator:
+            reasons.append(f"same_operator_as_agent:{kid}")
+            continue
+        if not verify_payload(key_meta["public_key_hex"], payload, sig_hex):
+            reasons.append(f"invalid_ed25519_signature:{kid}")
+            continue
+        if payload.get("invocation_digest") != expected_digest:
+            reasons.append("invocation_digest_mismatch")
+            continue
+        if expected_body_sha and payload.get("body_sha256") != expected_body_sha:
+            reasons.append("body_sha256_mismatch")
+            continue
+        valid_dispositions.add(str(payload.get("disposition", "")))
+
+    if "completed" in valid_dispositions and "not_executed" in valid_dispositions:
+        return OfflineVerdict(False, "rejected_unknown", "equivocating_records")
+    if "partial_unknown" in valid_dispositions:
+        return OfflineVerdict(False, "rejected_unknown", "partial_side_effect")
+    if valid_dispositions == {"completed"}:
+        return OfflineVerdict(True, "completed", "verified_ed25519_completed")
+    if valid_dispositions == {"not_executed"}:
+        return OfflineVerdict(True, "not_executed", "verified_ed25519_not_executed")
+    return OfflineVerdict(False, "rejected_unknown", ",".join(sorted(set(reasons))) or "no_valid_signed_record")

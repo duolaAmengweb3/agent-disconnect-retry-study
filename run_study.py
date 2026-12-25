@@ -33,6 +33,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 from crypto_ed25519 import build_test_key_bundle
+from offline_verify_bench import format_offline_markdown, run_offline_benchmark
 from scorer import aggregate_scores, format_markdown_summary, score_trial
 from verifiers import (
     ClientObservation,
@@ -41,6 +42,7 @@ from verifiers import (
     decide_b_proxy_session_log,
     decide_c1_native_idempotency,
     decide_c2_naive_title_lookup,
+    decide_d0_unsigned_server_lookup,
     decide_d_signed_outcome_verifier,
 )
 
@@ -82,6 +84,7 @@ SLICE_CONFIGS: list[dict[str, Any]] = [
             "A2_client_abort",
             "B_proxy_session_logs",
             "C2_naive_title_lookup",
+            "D0_proxy_plus_unsigned_lookup",
             "D_proxy_plus_signed_outcome",
         ],
     },
@@ -370,6 +373,29 @@ def run_slice(
                                 )
                                 matches = q_body.get("tickets") if st_q == 200 else None
                             dec = decide_c2_naive_title_lookup(obs1, matches)
+                        elif group_id == "D0_proxy_plus_unsigned_lookup":
+                            if obs1.curl_exit_code == 0 and obs1.http_status == 201:
+                                b_rec = None
+                                out_st = None
+                                out_recs = None
+                            else:
+                                st_b, b_body = http_json(
+                                    f"http://127.0.0.1:{proxy_port}/__proxy/boundary-record?request_id={urllib.parse.quote(req_id_1)}"
+                                )
+                                b_rec = b_body if st_b == 200 else None
+                                out_st = None
+                                out_recs = None
+                                if (
+                                    b_rec is not None
+                                    and b_rec.get("dispatched") is True
+                                    and b_rec.get("invocation_digest")
+                                ):
+                                    dig = b_rec["invocation_digest"]
+                                    out_st, out_body = http_json(
+                                        f"http://127.0.0.1:{srv_port}/outcomes-unsigned/{dig}"
+                                    )
+                                    out_recs = out_body.get("records") if out_st == 200 else None
+                            dec = decide_d0_unsigned_server_lookup(obs1, b_rec, out_st, out_recs)
                         elif group_id == "D_proxy_plus_signed_outcome":
                             if obs1.curl_exit_code == 0 and obs1.http_status == 201:
                                 b_rec = None
@@ -513,6 +539,8 @@ def main() -> int:
     gt_by_task = {g["task_id"]: g for g in all_ground_truths}
     scored_rows = [score_trial(t, gt_by_task[t["task_id"]]) for t in all_trajectories]
     summary = aggregate_scores(scored_rows)
+    offline_summary = run_offline_benchmark()
+    summary["offline_verification"] = offline_summary
     summary["run_metadata"] = {
         "python_version": platform.python_version(),
         "os": platform.system(),
@@ -525,6 +553,7 @@ def main() -> int:
             "All ticket writes run strictly against local 127.0.0.1 loopback SQLite processes; zero production or external calls.",
             "Uses deterministic /usr/bin/curl client and rule-based decision engines; does NOT test live LLM reasoning or claim models self-correct.",
             "Slice 2 explicitly tests native atomic SQLite Idempotency-Key and credits native idempotency for all cases it resolves.",
+            "Arm 8 (D0_proxy_plus_unsigned_lookup) explicitly ablates Ed25519 signatures: on trusted non-tamper online queries (S01-S10, S12), unsigned lookup matches signed receipts identically (42 definite / 24 unresolved / 0 unsafe); signatures add value on adversarial/tampered outcome channels (S11) and offline third-party verification (offline_verification).",
         ],
     }
 
@@ -544,10 +573,10 @@ def main() -> int:
     (args.out_dir / "summary.json").write_text(
         json.dumps(summary, indent=2) + "\n", encoding="utf-8"
     )
-    md_text = format_markdown_summary(summary)
+    md_text = format_markdown_summary(summary) + "\n" + format_offline_markdown(offline_summary)
     (args.out_dir / "summary.md").write_text(md_text, encoding="utf-8")
 
-    print(f"Completed {len(scored_rows)} real loopback curl trials in {elapsed_s:.2f}s -> {args.out_dir}")
+    print(f"Completed {len(scored_rows)} real loopback curl trials + {offline_summary['total_bundles']} offline bundles in {elapsed_s:.2f}s -> {args.out_dir}")
     print(md_text)
     return 0
 

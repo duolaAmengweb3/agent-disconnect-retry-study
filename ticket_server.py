@@ -788,6 +788,17 @@ def run_server(cfg_path: str) -> int:
                 self._send_json(200, {"invocation_digest": digest, "records": records})
                 return
 
+            if parsed.path.startswith("/outcomes-unsigned/"):
+                digest = parsed.path[len("/outcomes-unsigned/") :].strip()
+                records = db.lookup_outcomes(digest)
+                if not records:
+                    self._send_json(404, {"error": "outcome_not_found", "invocation_digest": digest})
+                    return
+                # Return the exact same authoritative payload fields WITHOUT cryptographic proof
+                unsigned = [{"payload": r["payload"]} for r in records]
+                self._send_json(200, {"invocation_digest": digest, "records": unsigned})
+                return
+
             self._send_json(404, {"error": "not_found"})
 
         def log_message(self, format: str, *args: Any) -> None:

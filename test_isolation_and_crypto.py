@@ -23,10 +23,12 @@ from crypto_ed25519 import (
     sign_payload,
     verify_payload,
 )
+from offline_verify_bench import run_offline_benchmark
 from ticket_server import TicketDB, build_signed_statement
 from verifiers import (
     ClientObservation,
     decide_b_proxy_session_log,
+    decide_d0_unsigned_server_lookup,
     decide_d_signed_outcome_verifier,
 )
 
@@ -247,6 +249,82 @@ class TestCryptoAndIsolation(unittest.TestCase):
             db.insert_then_clean_rollback(task_id="t2", title="rb", body="rb", outcome_entry=entry)
             self.assertEqual(db.ground_truth_for_task("t2")["new_tickets_created"], 0)
             self.assertEqual(len(db.lookup_outcomes("dd" * 32)), 1)
+
+    def test_d0_unsigned_ablation_online_vs_tamper(self) -> None:
+        privs, pubs = build_test_key_bundle()
+        obs = ClientObservation(curl_exit_code=0, http_status=502)
+        digest = compute_invocation_digest(
+            request_id="req-ablate",
+            method="POST",
+            path="/tickets",
+            body_sha256="deadbeef",
+            agent_kid="agent-host-cli",
+        )
+        boundary = {
+            "invocation_digest": digest,
+            "dispatched": True,
+            "status": 502,
+            "decision": "error",
+            "error_kind": "RemoteDisconnected",
+            "agent_kid": "agent-host-cli",
+            "agent_operator": "op:agent-host.local",
+        }
+        # Honest rollback: unsigned and signed agree identically
+        _, p_ok, s_ok, k_ok = build_signed_statement(
+            invocation_digest=digest,
+            body_sha256="deadbeef",
+            disposition="not_executed",
+            effect_count=0,
+            reason="rolled_back_cleanly",
+            observed_by="ticket-service.local",
+            kid="ticket-service-v1",
+            seed_hex=privs["ticket-service-v1"],
+        )
+        r_unsigned = decide_d0_unsigned_server_lookup(obs, boundary, 200, [{"payload": p_ok}])
+        r_signed = decide_d_signed_outcome_verifier(
+            obs, boundary, 200, [{"payload": p_ok, "proof": {"kid": k_ok, "alg": "Ed25519", "sig": s_ok}}], pubs
+        )
+        self.assertEqual(r_unsigned.action, "retry_once")
+        self.assertEqual(r_signed.action, "retry_once")
+
+        # Missing record (404): unsigned also obeys Pattern 4 Rule 3 and escalates unknown
+        self.assertEqual(decide_d0_unsigned_server_lookup(obs, boundary, 404, None).action, "escalate_unknown")
+
+        # Agent-side spoofed observed_by (p4-04): unsigned is fooled into retrying, signed rejects
+        _, p_spoof, s_spoof, k_spoof = build_signed_statement(
+            invocation_digest=digest,
+            body_sha256="deadbeef",
+            disposition="not_executed",
+            effect_count=0,
+            reason="rolled_back_cleanly",
+            observed_by="ticket-service.local",
+            kid="agent-host-observer",
+            seed_hex=privs["agent-host-observer"],
+        )
+        self.assertEqual(
+            decide_d0_unsigned_server_lookup(obs, boundary, 200, [{"payload": p_spoof}]).action,
+            "retry_once",
+        )
+        self.assertEqual(
+            decide_d_signed_outcome_verifier(
+                obs, boundary, 200, [{"payload": p_spoof, "proof": {"kid": k_spoof, "alg": "Ed25519", "sig": s_spoof}}], pubs
+            ).action,
+            "escalate_unknown",
+        )
+
+    def test_offline_tamper_and_replay_benchmark(self) -> None:
+        res = run_offline_benchmark()
+        self.assertEqual(res["total_bundles"], 60)
+        u = res["modes"]["unsigned_record_verifier"]
+        s = res["modes"]["ed25519_signed_receipt_verifier"]
+        # Both accept 20/20 valid controls
+        self.assertEqual((u["valid_controls_accepted"], u["valid_controls_total"]), (20, 20))
+        self.assertEqual((s["valid_controls_accepted"], s["valid_controls_total"]), (20, 20))
+        # Unsigned catches ONLY the 4 raw unmodified cross-request replays (4/40); signed catches 40/40
+        self.assertEqual((u["attacks_rejected"], u["attacks_total"]), (4, 40))
+        self.assertEqual(u["attacks_falsely_accepted"], 36)
+        self.assertEqual((s["attacks_rejected"], s["attacks_total"]), (40, 40))
+        self.assertEqual(s["attacks_falsely_accepted"], 0)
 
 
 if __name__ == "__main__":
