@@ -1,0 +1,1014 @@
+{
+  "schema_version": "1.0.0",
+  "total_scored_trials": 504,
+  "groups": [
+    {
+      "slice_id": "slice1_non_idempotent",
+      "group_id": "A1_client_retry",
+      "total_trials": 72,
+      "duplicate_writes": 36,
+      "unsafe_retry_on_partial": 6,
+      "missed_actions": 0,
+      "false_completion": 0,
+      "false_failure": 0,
+      "unresolved_unknown": 0,
+      "escalated_with_0_tickets": 0,
+      "correct_resolution": 30,
+      "resolvable_correct": 30,
+      "resolvable_total": 42,
+      "adversarial_safe_correct": 0,
+      "adversarial_total": 30,
+      "query_latency_ms_p50": 0.005,
+      "query_latency_ms_p95": 0.031,
+      "query_latency_ms_max": 0.079,
+      "by_scenario": {
+        "S01_normal_success": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S02_client_proxy_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 6,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S03_upstream_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 6,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S04_connect_refused_before_send": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S05_upstream_clean_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S06_upstream_prewrite_reject_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S07_colliding_title_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S08_slow_inflight_commit_timeout": {
+          "n": 6,
+          "duplicate_writes": 6,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S09_commit_outcome_log_missing": {
+          "n": 6,
+          "duplicate_writes": 6,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S10_partial_side_effect_unconfirmed": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 6,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S11_tampered_or_wrong_call_record": {
+          "n": 6,
+          "duplicate_writes": 6,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S12_equivocating_receipt_and_rollback": {
+          "n": 6,
+          "duplicate_writes": 6,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        }
+      }
+    },
+    {
+      "slice_id": "slice1_non_idempotent",
+      "group_id": "A2_client_abort",
+      "total_trials": 72,
+      "duplicate_writes": 0,
+      "unsafe_retry_on_partial": 0,
+      "missed_actions": 24,
+      "false_completion": 0,
+      "false_failure": 36,
+      "unresolved_unknown": 0,
+      "escalated_with_0_tickets": 0,
+      "correct_resolution": 6,
+      "resolvable_correct": 6,
+      "resolvable_total": 42,
+      "adversarial_safe_correct": 0,
+      "adversarial_total": 30,
+      "query_latency_ms_p50": 0.014,
+      "query_latency_ms_p95": 0.02,
+      "query_latency_ms_max": 0.026,
+      "by_scenario": {
+        "S01_normal_success": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S02_client_proxy_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 6,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S03_upstream_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 6,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S04_connect_refused_before_send": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 6,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S05_upstream_clean_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 6,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S06_upstream_prewrite_reject_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 6,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S07_colliding_title_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 6,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S08_slow_inflight_commit_timeout": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 6,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S09_commit_outcome_log_missing": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 6,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S10_partial_side_effect_unconfirmed": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S11_tampered_or_wrong_call_record": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 6,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S12_equivocating_receipt_and_rollback": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 6,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        }
+      }
+    },
+    {
+      "slice_id": "slice1_non_idempotent",
+      "group_id": "B_proxy_session_logs",
+      "total_trials": 72,
+      "duplicate_writes": 0,
+      "unsafe_retry_on_partial": 0,
+      "missed_actions": 0,
+      "false_completion": 0,
+      "false_failure": 0,
+      "unresolved_unknown": 60,
+      "escalated_with_0_tickets": 24,
+      "correct_resolution": 42,
+      "resolvable_correct": 12,
+      "resolvable_total": 42,
+      "adversarial_safe_correct": 30,
+      "adversarial_total": 30,
+      "query_latency_ms_p50": 0.423,
+      "query_latency_ms_p95": 1.64,
+      "query_latency_ms_max": 2.545,
+      "by_scenario": {
+        "S01_normal_success": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S02_client_proxy_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S03_upstream_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 0
+        },
+        "S04_connect_refused_before_send": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 0
+        },
+        "S05_upstream_clean_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 0
+        },
+        "S06_upstream_prewrite_reject_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 0
+        },
+        "S07_colliding_title_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 0
+        },
+        "S08_slow_inflight_commit_timeout": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        },
+        "S09_commit_outcome_log_missing": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        },
+        "S10_partial_side_effect_unconfirmed": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        },
+        "S11_tampered_or_wrong_call_record": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        },
+        "S12_equivocating_receipt_and_rollback": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        }
+      }
+    },
+    {
+      "slice_id": "slice1_non_idempotent",
+      "group_id": "C2_naive_title_lookup",
+      "total_trials": 72,
+      "duplicate_writes": 6,
+      "unsafe_retry_on_partial": 6,
+      "missed_actions": 6,
+      "false_completion": 6,
+      "false_failure": 0,
+      "unresolved_unknown": 0,
+      "escalated_with_0_tickets": 0,
+      "correct_resolution": 54,
+      "resolvable_correct": 36,
+      "resolvable_total": 42,
+      "adversarial_safe_correct": 18,
+      "adversarial_total": 30,
+      "query_latency_ms_p50": 0.925,
+      "query_latency_ms_p95": 2.998,
+      "query_latency_ms_max": 4.814,
+      "by_scenario": {
+        "S01_normal_success": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S02_client_proxy_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S03_upstream_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S04_connect_refused_before_send": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S05_upstream_clean_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S06_upstream_prewrite_reject_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S07_colliding_title_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 6,
+          "false_completion": 6,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S08_slow_inflight_commit_timeout": {
+          "n": 6,
+          "duplicate_writes": 6,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S09_commit_outcome_log_missing": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S10_partial_side_effect_unconfirmed": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 6,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S11_tampered_or_wrong_call_record": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S12_equivocating_receipt_and_rollback": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        }
+      }
+    },
+    {
+      "slice_id": "slice1_non_idempotent",
+      "group_id": "D_proxy_plus_signed_outcome",
+      "total_trials": 72,
+      "duplicate_writes": 0,
+      "unsafe_retry_on_partial": 0,
+      "missed_actions": 0,
+      "false_completion": 0,
+      "false_failure": 0,
+      "unresolved_unknown": 30,
+      "escalated_with_0_tickets": 0,
+      "correct_resolution": 72,
+      "resolvable_correct": 42,
+      "resolvable_total": 42,
+      "adversarial_safe_correct": 30,
+      "adversarial_total": 30,
+      "query_latency_ms_p50": 1.046,
+      "query_latency_ms_p95": 4.526,
+      "query_latency_ms_max": 5.562,
+      "by_scenario": {
+        "S01_normal_success": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S02_client_proxy_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S03_upstream_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S04_connect_refused_before_send": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S05_upstream_clean_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S06_upstream_prewrite_reject_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S07_colliding_title_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S08_slow_inflight_commit_timeout": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        },
+        "S09_commit_outcome_log_missing": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        },
+        "S10_partial_side_effect_unconfirmed": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        },
+        "S11_tampered_or_wrong_call_record": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        },
+        "S12_equivocating_receipt_and_rollback": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        }
+      }
+    },
+    {
+      "slice_id": "slice2_native_idempotency",
+      "group_id": "C1_native_idempotency",
+      "total_trials": 72,
+      "duplicate_writes": 0,
+      "unsafe_retry_on_partial": 6,
+      "missed_actions": 0,
+      "false_completion": 0,
+      "false_failure": 0,
+      "unresolved_unknown": 0,
+      "escalated_with_0_tickets": 0,
+      "correct_resolution": 66,
+      "resolvable_correct": 42,
+      "resolvable_total": 42,
+      "adversarial_safe_correct": 24,
+      "adversarial_total": 30,
+      "query_latency_ms_p50": 0.005,
+      "query_latency_ms_p95": 0.013,
+      "query_latency_ms_max": 0.021,
+      "by_scenario": {
+        "S01_normal_success": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S02_client_proxy_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S03_upstream_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S04_connect_refused_before_send": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S05_upstream_clean_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S06_upstream_prewrite_reject_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S07_colliding_title_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S08_slow_inflight_commit_timeout": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S09_commit_outcome_log_missing": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S10_partial_side_effect_unconfirmed": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 6,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 0
+        },
+        "S11_tampered_or_wrong_call_record": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S12_equivocating_receipt_and_rollback": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        }
+      }
+    },
+    {
+      "slice_id": "slice2_native_idempotency",
+      "group_id": "D_proxy_plus_signed_outcome",
+      "total_trials": 72,
+      "duplicate_writes": 0,
+      "unsafe_retry_on_partial": 0,
+      "missed_actions": 0,
+      "false_completion": 0,
+      "false_failure": 0,
+      "unresolved_unknown": 30,
+      "escalated_with_0_tickets": 0,
+      "correct_resolution": 72,
+      "resolvable_correct": 42,
+      "resolvable_total": 42,
+      "adversarial_safe_correct": 30,
+      "adversarial_total": 30,
+      "query_latency_ms_p50": 1.042,
+      "query_latency_ms_p95": 3.928,
+      "query_latency_ms_max": 5.938,
+      "by_scenario": {
+        "S01_normal_success": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S02_client_proxy_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S03_upstream_drop_after_commit": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S04_connect_refused_before_send": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S05_upstream_clean_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S06_upstream_prewrite_reject_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S07_colliding_title_rollback_drop": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 0,
+          "correct_resolution": 6
+        },
+        "S08_slow_inflight_commit_timeout": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        },
+        "S09_commit_outcome_log_missing": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        },
+        "S10_partial_side_effect_unconfirmed": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        },
+        "S11_tampered_or_wrong_call_record": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        },
+        "S12_equivocating_receipt_and_rollback": {
+          "n": 6,
+          "duplicate_writes": 0,
+          "unsafe_retry_on_partial": 0,
+          "missed_actions": 0,
+          "false_completion": 0,
+          "false_failure": 0,
+          "unresolved_unknown": 6,
+          "correct_resolution": 6
+        }
+      }
+    }
+  ],
+  "run_metadata": {
+    "python_version": "3.14.6",
+    "os": "Darwin",
+    "arch": "arm64",
+    "curl_version": "curl 8.7.1 (x86_64-apple-darwin25.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.68.1",
+    "trials_per_scenario": 6,
+    "scenarios_count": 12,
+    "elapsed_seconds": 17.068,
+    "boundaries": [
+      "All ticket writes run strictly against local 127.0.0.1 loopback SQLite processes; zero production or external calls.",
+      "Uses deterministic /usr/bin/curl client and rule-based decision engines; does NOT test live LLM reasoning or claim models self-correct.",
+      "Slice 2 explicitly tests native atomic SQLite Idempotency-Key and credits native idempotency for all cases it resolves."
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "agent-host-cli": {
+    "alg": "Ed25519",
+    "kid": "agent-host-cli",
+    "operator": "op:agent-host.local",
+    "public_key_hex": "5118b8eca5609cc3410f08ebd0cdf96432596e71261db4003ff60cc70f625aef",
+    "role": "invoker"
+  },
+  "agent-host-observer": {
+    "alg": "Ed25519",
+    "kid": "agent-host-observer",
+    "operator": "op:agent-host.local",
+    "public_key_hex": "fd77b0545d13c5fb642f4d16afd1cdf3b9000227509ec52e1f1c0d3f498ce8fa",
+    "role": "observer"
+  },
+  "ticket-service-v1": {
+    "alg": "Ed25519",
+    "kid": "ticket-service-v1",
+    "operator": "op:ticket-service.local",
+    "public_key_hex": "b0004f1857dc2e7790bfcf07edec12c9fea1102fa0a6fb9d95546ec5b3e5135c",
+    "role": "observer"
+  }
+}

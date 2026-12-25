@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+results/trajectories.jsonl
+results/ground_truth.jsonl
+results/scored_trials.jsonl
